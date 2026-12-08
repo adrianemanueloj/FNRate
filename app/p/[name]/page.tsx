@@ -5,10 +5,12 @@ import StatRows from "@/components/StatRows";
 import ReviewItem from "@/components/ReviewItem";
 import Badge from "@/components/Badge";
 import ShareButton from "@/components/ShareButton";
-import { IconPin, IconThumb } from "@/components/Icons";
+import Radar from "@/components/Radar";
+import RecentTracker from "@/components/RecentTracker";
+import { IconArrowDown, IconArrowUp, IconPin, IconThumb, IconTrophy, IconVs } from "@/components/Icons";
 import { createClient } from "@/lib/supabase/server";
 import { getUserAndPinned, type PlayerStats, type RatingStatus, type Review } from "@/lib/session";
-import { CATEGORIES, catLabel, isCategory, profileHref, verdict, type CategoryKey } from "@/lib/categories";
+import { CATEGORIES, LEADERBOARDS, catLabel, isCategory, profileHref, scoreColor, verdict, type CategoryKey } from "@/lib/categories";
 import { isValidName, nameFromParam } from "@/lib/names";
 import { pinPlayer } from "@/app/actions";
 
@@ -59,10 +61,13 @@ export default async function ProfilePage({
   }
 
   const cat: CategoryKey = isCategory(sp.cat) ? sp.cat : "toxicity";
-  const [{ data: all }, statusRes, votesRes] = await Promise.all([
+  const [{ data: all }, statusRes, votesRes, below, rated, ...boards] = await Promise.all([
     supabase.from("public_reviews").select("*").eq("player_id", player.player_id).order("created_at", { ascending: false }).limit(200),
     user ? supabase.rpc("my_rating_status", { p_epic_name: player.epic_name }) : Promise.resolve({ data: null }),
     user ? supabase.rpc("my_helpful_votes", { p_player_id: player.player_id }) : Promise.resolve({ data: null }),
+    supabase.from("player_stats").select("player_id", { count: "exact", head: true }).gt("rating_count", 0).lt("overall", player.overall ?? 0),
+    supabase.from("player_stats").select("player_id", { count: "exact", head: true }).gt("rating_count", 0),
+    ...LEADERBOARDS.map((b) => supabase.rpc("leaderboard", { p_kind: b.key, p_limit: 100 })),
   ]);
   const reviews = (all ?? []) as Review[];
   const status = (statusRes.data ?? {}) as RatingStatus;
@@ -73,9 +78,32 @@ export default async function ProfilePage({
   const isMine = pinned?.player_id === player.player_id;
   const here = `${profileHref(player.epic_name)}?cat=${cat}`;
 
+  // Where they sit on each board (top 100 only), and how they compare to everyone rated.
+  const ranks = LEADERBOARDS.map((b, i) => {
+    const list = ((boards[i]?.data ?? []) as PlayerStats[]);
+    return { ...b, rank: list.findIndex((x) => x.player_id === player.player_id) + 1 };
+  }).filter((b) => b.rank > 0 && b.rank <= 10 && (b.key !== "toxic" || (player.toxicity ?? 100) < 50));
+  const totalRated = rated.count ?? 0;
+  const pct = totalRated >= 5 && below.count != null ? Math.round((below.count / (totalRated - 1 || 1)) * 100) : null;
+  const sorted = CATEGORIES.map((c) => ({ ...c, v: player[c.key] ?? 0 })).sort((a, b) => b.v - a.v);
+  const strong = sorted[0];
+  const weak = sorted[sorted.length - 1];
+
   return (
     <>
-      {sp.rated && <div className="notice ok">Rating saved. Thanks for helping other players.</div>}
+      <RecentTracker name={player.epic_name} overall={player.overall} />
+      {sp.rated && (
+        <section className="saved" role="status">
+          <span className="tick" aria-hidden="true">✓</span>
+          <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+            <b>Rating saved</b>
+            <span className="small muted">
+              {status.left_today != null ? `${status.left_today} of ${status.daily_limit ?? 3} ratings left today.` : "Thanks for helping other players."}
+            </span>
+          </span>
+          {(status.left_today ?? 1) > 0 && <Link className="btn sm" href="/search">Rate another</Link>}
+        </section>
+      )}
       {sp.reported && <div className="notice ok">Reported. A review is hidden after 3 reports.</div>}
       {sp.err && <div className="notice err">{sp.err}</div>}
 
@@ -87,9 +115,31 @@ export default async function ProfilePage({
         <h1 style={{ wordBreak: "break-all", textTransform: "none", fontSize: "clamp(34px, 9vw, 50px)" }}>{player.epic_name}</h1>
       </section>
 
+      {(ranks.length > 0 || pct != null) && (
+        <div className="row ranks" style={{ gap: 8, marginTop: -14 }}>
+          {ranks.map((r) => (
+            <Link key={r.key} href={`/leaderboards?tab=${r.key}`} className={`rankchip t-${r.key}`}>
+              <IconTrophy /> #{r.rank} {r.label}
+            </Link>
+          ))}
+          {pct != null && <span className="chip">Better than {pct}% of rated players</span>}
+        </div>
+      )}
+
       <section className="panel cut scorepanel">
         <ScoreBlock value={player.overall} count={player.rating_count} />
-        <div style={{ marginTop: 16 }}><StatRows p={player} active={cat} /></div>
+        <div className="split">
+          <StatRows p={player} active={cat} />
+          <div className="radarbox">
+            <Radar p={player} />
+            {player.rating_count > 0 && strong.v !== weak.v && (
+              <div className="sw">
+                <span><IconArrowUp style={{ color: scoreColor(strong.v) }} />Best at <b>{strong.label}</b></span>
+                <span><IconArrowDown style={{ color: scoreColor(weak.v) }} />Weakest at <b>{weak.label}</b></span>
+              </div>
+            )}
+          </div>
+        </div>
       </section>
 
       {best && (
@@ -110,7 +160,8 @@ export default async function ProfilePage({
         ) : (
           <Link className="btn full" href={`/rate/${encodeURIComponent(player.epic_name)}`}>Rate {player.epic_name}</Link>
         )}
-        <div className="duo">
+        <div className="trio">
+          <Link className="btn ghost full" href={`/compare?a=${encodeURIComponent(player.epic_name)}`}><IconVs />Compare</Link>
           <ShareButton title={`${player.epic_name} on FNRate: ${player.overall}/100 (${verdict(player.overall)})`} />
           {user && (
             <form action={pinPlayer}>

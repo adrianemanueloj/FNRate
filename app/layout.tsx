@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import TabBar, { TopLinks } from "@/components/TabBar";
-import { LogoMark } from "@/components/Icons";
+import { IconBolt, LogoMark } from "@/components/Icons";
 import { createClient } from "@/lib/supabase/server";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://fn-rate.vercel.app";
@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description: "Rate the people you played with after the game: toxicity, teamwork, comms and skill.",
   openGraph: { siteName: "FNRate", type: "website" },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "FNRate", statusBarStyle: "black-translucent" },
+  icons: { apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -27,6 +29,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const { data: status } = user ? await supabase.rpc("my_rating_status") : { data: null };
+  const left = (status as { left_today?: number } | null)?.left_today;
   const initial = (user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "?").slice(0, 1).toUpperCase();
 
   return (
@@ -48,6 +52,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="acct">
               {user ? (
                 <>
+                  {left != null && (
+                    <Link href="/search" className={`leftpill${left === 0 ? " zero" : ""}`} title="Ratings left today">
+                      <IconBolt />{left}<span className="hide-xs">&nbsp;left today</span>
+                    </Link>
+                  )}
                   <form action="/auth/signout" method="post">
                     <button className="linkbtn" type="submit">Sign out</button>
                   </form>

@@ -1,4 +1,4 @@
-type P = { className?: string };
+type P = React.SVGProps<SVGSVGElement>;
 const s = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
 export const IconHome = (p: P) => (<svg viewBox="0 0 24 24" {...s} {...p}><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>);
@@ -14,3 +14,8 @@ export const IconPlus = (p: P) => (<svg viewBox="0 0 24 24" {...s} {...p}><path 
 export const LogoMark = (p: P) => (<svg viewBox="0 0 24 24" fill="#fff" {...p}><path d="M6 3h13l-1.6 4.2H11l-.7 2.8h6.2l-1.5 4H9.3L7.6 21H3.5z" /></svg>);
 export const IconUsers = (p: P) => (<svg viewBox="0 0 24 24" {...s} {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2A6.5 6.5 0 0 1 21.5 20" /></svg>);
 export const IconShare = (p: P) => (<svg viewBox="0 0 24 24" {...s} {...p}><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>);
+export const IconClock = (p: P) => (<svg viewBox="0 0 24 24" {...s} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>);
+export const IconVs = (p: P) => (<svg viewBox="0 0 24 24" {...s} {...p}><path d="M4 8h15l-4-4M20 16H5l4 4" /></svg>);
+export const IconArrowUp = (p: P) => (<svg viewBox="0 0 24 24" {...s} {...p}><path d="M12 19V5M6 11l6-6 6 6" /></svg>);
+export const IconArrowDown = (p: P) => (<svg viewBox="0 0 24 24" {...s} {...p}><path d="M12 5v14M6 13l6 6 6-6" /></svg>);
+export const IconQuote = (p: P) => (<svg viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M4 11c0-4 2-6 6-7v3c-2 .5-3 1.7-3 4h3v7H4zm10 0c0-4 2-6 6-7v3c-2 .5-3 1.7-3 4h3v7h-6z" /></svg>);

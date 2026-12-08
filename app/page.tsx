@@ -4,14 +4,14 @@ import PlayerRow from "@/components/PlayerRow";
 import TopCard from "@/components/TopCard";
 import Badge from "@/components/Badge";
 import { MiniStats } from "@/components/StatRows";
-import { getUserAndPinned, type PlayerStats, type RatingStatus } from "@/lib/session";
-import { profileHref, scoreColor, timeAgo, verdict } from "@/lib/categories";
+import { getUserAndPinned, type PlayerStats, type RatingStatus, type Review } from "@/lib/session";
+import { catLabel, profileHref, scoreColor, timeAgo, verdict } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { supabase, user, pinned } = await getUserAndPinned();
-  const [best, toxic, comms, skill, recent, status, total] = await Promise.all([
+  const [best, toxic, comms, skill, recent, status, total, fresh] = await Promise.all([
     supabase.rpc("leaderboard", { p_kind: "best", p_limit: 5 }),
     supabase.rpc("leaderboard", { p_kind: "toxic", p_limit: 5 }),
     supabase.rpc("leaderboard", { p_kind: "comms", p_limit: 1 }),
@@ -19,7 +19,15 @@ export default async function Home() {
     supabase.from("player_stats").select("*").gt("rating_count", 0).order("last_rated_at", { ascending: false }).limit(8),
     user ? supabase.rpc("my_rating_status") : Promise.resolve({ data: null }),
     supabase.from("players").select("id", { count: "exact", head: true }),
+    supabase.from("public_reviews").select("*").order("created_at", { ascending: false }).limit(6),
   ]);
+  const freshList = (fresh.data ?? []) as Review[];
+  const ids = [...new Set(freshList.map((r) => r.player_id))];
+  const { data: who } = ids.length
+    ? await supabase.from("players").select("id,epic_name").in("id", ids)
+    : { data: [] as { id: string; epic_name: string }[] };
+  const nameOf = new Map((who ?? []).map((w: { id: string; epic_name: string }) => [w.id, w.epic_name]));
+  const feed = freshList.filter((r) => nameOf.has(r.player_id)).slice(0, 4);
   const s = (status.data ?? {}) as RatingStatus;
   const bestList = (best.data ?? []) as PlayerStats[];
   const toxicList = (toxic.data ?? []) as PlayerStats[];
@@ -54,7 +62,7 @@ export default async function Home() {
       <section className="hero hero-band">
         <h1>Rate your teammates <span className="hl">after the game</span></h1>
         <p className="lede">Just played with someone? Type their Epic name and rate their toxicity, teamwork, comms and skill.</p>
-        <SearchBox />
+        <SearchBox hotkey />
         <div className="hero-meta">
           {playerCount >= 25 && <span><b>{playerCount.toLocaleString("en-US")}</b> players rated</span>}
           {user ? (
@@ -113,6 +121,37 @@ export default async function Home() {
           <Link className="btn" href="/party">Party</Link>
         </div>
       </section>
+
+      <section className="panel cut">
+        <div className="spread" style={{ gap: 14, alignItems: "center" }}>
+          <span className="stack" style={{ gap: 2 }}>
+            <h2>Head to head</h2>
+            <span className="small muted">Put two players side by side and settle who’s the better teammate.</span>
+          </span>
+          <Link className="btn ghost" href="/compare">Compare</Link>
+        </div>
+      </section>
+
+      {feed.length > 0 && (
+        <section>
+          <div className="sec-head"><h2>Fresh reviews</h2></div>
+          <div className="feed">
+            {feed.map((r) => {
+              const n = nameOf.get(r.player_id)!;
+              return (
+                <Link key={r.id} href={`${profileHref(n)}?cat=${r.category}#reviews`} className="fcard">
+                  <q>{r.body}</q>
+                  <span className="meta">
+                    <b>{n}</b>
+                    <span className="chip">{catLabel(r.category)}</span>
+                    <span className="faint">{timeAgo(r.created_at)}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {recentList.length > 0 && (
         <section>

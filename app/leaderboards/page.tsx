@@ -1,7 +1,8 @@
 import Link from "next/link";
 import PlayerRow from "@/components/PlayerRow";
 import { createClient } from "@/lib/supabase/server";
-import { LEADERBOARDS, MIN_RATINGS_FOR_BOARDS } from "@/lib/categories";
+import Badge from "@/components/Badge";
+import { LEADERBOARDS, MIN_RATINGS_FOR_BOARDS, profileHref, scoreColor } from "@/lib/categories";
 import type { PlayerStats } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -26,12 +27,31 @@ export default async function Leaderboards({ searchParams }: { searchParams: Pro
           <Link key={b.key} href={`/leaderboards?tab=${b.key}`} className={b.key === tab.key ? "on" : ""}>{b.label}</Link>
         ))}
       </nav>
+      {list.length > 0 && (
+        <section className={`podium t-${tab.key}`} key={`pod-${tab.key}`} aria-label="Top 3">
+          {[1, 0, 2].map((i) => {
+            const p = list[i];
+            if (!p) return <div key={i} className="pod empty-pod" />;
+            return (
+              <Link key={p.player_id} href={profileHref(p.epic_name)} className={`pod p${i + 1}`}>
+                <span className="place">{i + 1}</span>
+                <span className="n">{p.epic_name}</span>
+                {p.badge && <Badge />}
+                <span className="s" style={{ color: scoreColor(p[tab.stat]) }}>{p[tab.stat]}</span>
+                <span className="tiny faint">{p.rating_count} ratings</span>
+              </Link>
+            );
+          })}
+        </section>
+      )}
       <section className="panel flush" key={tab.key}>
-        {list.length ? (
-          list.map((p, i) => (
-            <PlayerRow key={p.player_id} p={p} rank={i + 1} stat={tab.stat}
+        {list.length > 3 ? (
+          list.slice(3).map((p, i) => (
+            <PlayerRow key={p.player_id} p={p} rank={i + 4} stat={tab.stat}
               sub={tab.stat === "overall" ? `${p.rating_count} ratings` : `${p.rating_count} ratings · overall ${p.overall}`} />
           ))
+        ) : list.length > 0 ? (
+          <div className="empty">That’s everyone so far. <Link className="link" href="/search">Rate more players</Link> to fill the board.</div>
         ) : (
           <div className="empty">Nobody has {MIN_RATINGS_FOR_BOARDS} ratings yet, so this board is empty. <Link className="link" href="/search">Rate someone you played with</Link> to get it going.</div>
         )}

@@ -1,8 +1,21 @@
 export const CATEGORIES = [
-  { key: "toxicity", label: "Toxicity", low: "Very toxic", high: "Not toxic", ask: "How did they act when things went wrong?" },
-  { key: "teamwork", label: "Teamwork", low: "Solo player", high: "Team player", ask: "Did they share loot, revive and stick together?" },
-  { key: "comms", label: "Comms", low: "Silent", high: "Great callouts", ask: "Did they call out enemies and plans?" },
-  { key: "skill", label: "Skill", low: "Beginner", high: "Cracked", ask: "How good were their aim, building and editing?" },
+  { key: "toxicity", label: "Toxicity", low: "Very toxic", high: "Not toxic", ask: "How did they act when things went wrong?",
+    tags: ["Stayed chill", "Friendly", "Good sport", "Raged at the team", "Trash talked", "Left mid-game"] },
+  { key: "teamwork", label: "Teamwork", low: "Solo player", high: "Team player", ask: "Did they share loot, revive and stick together?",
+    tags: ["Shared loot", "Rebooted me", "Stuck together", "Hot dropped alone", "Stole loot", "Never revived"] },
+  { key: "comms", label: "Comms", low: "Silent", high: "Great callouts", ask: "Did they call out enemies and plans?",
+    tags: ["Great callouts", "Called rotations", "Used pings", "No mic", "Never pinged", "Talked over everyone"] },
+  { key: "skill", label: "Skill", low: "Beginner", high: "Cracked", ask: "How good were their aim, building and editing?",
+    tags: ["Cracked builder", "Fast edits", "Great aim", "Carried us", "Still learning", "Played smart"] },
+] as const;
+
+// One tap answers for the rate form.
+export const QUICK = [
+  { v: 10, label: "Awful" },
+  { v: 30, label: "Bad" },
+  { v: 50, label: "Okay" },
+  { v: 75, label: "Good" },
+  { v: 95, label: "Elite" },
 ] as const;
 
 export type CategoryKey = (typeof CATEGORIES)[number]["key"];

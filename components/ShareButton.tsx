@@ -21,7 +21,7 @@ export default function ShareButton({ title }: { title: string }) {
   }
   return (
     <button type="button" className="btn ghost full" onClick={share}>
-      <IconShare /> {done ? "Link copied" : "Share profile"}
+      <IconShare /> {done ? "Copied" : "Share"}
     </button>
   );
 }

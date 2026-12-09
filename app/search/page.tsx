@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SearchBox from "@/components/SearchBox";
 import PlayerRow from "@/components/PlayerRow";
+import RecentList from "@/components/RecentList";
 import { createClient } from "@/lib/supabase/server";
 import { cleanName } from "@/lib/categories";
 import type { PlayerStats } from "@/lib/session";
@@ -18,6 +19,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       .order("rating_count", { ascending: false }).limit(20);
     results = (data as PlayerStats[]) ?? [];
   }
+  let popular: PlayerStats[] = [];
+  if (!q) {
+    const { data } = await supabase.from("player_stats").select("*").gt("rating_count", 0)
+      .order("rating_count", { ascending: false }).limit(8);
+    popular = (data as PlayerStats[]) ?? [];
+  }
   const exact = results.some((r) => r.epic_name.toLowerCase() === q.toLowerCase());
 
   return (
@@ -27,6 +34,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <p className="lede">Use their exact Epic name. You have to find someone here before you can rate them.</p>
         <SearchBox defaultValue={q} autoFocus={!q} />
       </section>
+      {!q && <RecentList />}
+      {!q && popular.length > 0 && (
+        <section>
+          <div className="sec-head"><h2>Most rated</h2><Link href="/leaderboards">Leaderboards</Link></div>
+          <div className="panel flush">{popular.map((p) => <PlayerRow key={p.player_id} p={p} />)}</div>
+        </section>
+      )}
       {q.length > 0 && q.length < 3 && <p className="muted">Type at least 3 characters.</p>}
       {q.length >= 3 && (
         <>

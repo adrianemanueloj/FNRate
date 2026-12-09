@@ -76,6 +76,8 @@ export default async function Home() {
         )}
       </section>
 
+      <div className="hgrid wide">
+      <div className="pcol">
       {boardsLive ? (
         <section aria-label="Number one players">
           <div className="sec-head"><h2>Top of the boards</h2><Link href="/leaderboards">All boards</Link></div>
@@ -96,41 +98,6 @@ export default async function Home() {
           </ol>
         </section>
       )}
-
-      {boardsLive && (
-        <div className="grid2">
-          <section>
-            <div className="sec-head"><h2>Best teammates</h2><Link href="/leaderboards?tab=best">See all</Link></div>
-            <div className="panel flush">{bestList.map((p, i) => <PlayerRow key={p.player_id} p={p} rank={i + 1} />)}</div>
-          </section>
-          <section>
-            <div className="sec-head"><h2>Most toxic</h2><Link href="/leaderboards?tab=toxic">See all</Link></div>
-            <div className="panel flush">
-              {toxicList.map((p, i) => <PlayerRow key={p.player_id} p={p} rank={i + 1} stat="toxicity" sub={`Toxicity · ${p.rating_count} ratings`} />)}
-            </div>
-          </section>
-        </div>
-      )}
-
-      <section className="panel cut">
-        <div className="spread" style={{ gap: 14, alignItems: "center" }}>
-          <span className="stack" style={{ gap: 2 }}>
-            <h2>Rate your own squad</h2>
-            <span className="small muted">Make a party, invite your friends and rate each other after every match. Only your party sees it.</span>
-          </span>
-          <Link className="btn" href="/party">Party</Link>
-        </div>
-      </section>
-
-      <section className="panel cut">
-        <div className="spread" style={{ gap: 14, alignItems: "center" }}>
-          <span className="stack" style={{ gap: 2 }}>
-            <h2>Head to head</h2>
-            <span className="small muted">Put two players side by side and settle who’s the better teammate.</span>
-          </span>
-          <Link className="btn ghost" href="/compare">Compare</Link>
-        </div>
-      </section>
 
       {feed.length > 0 && (
         <section>
@@ -153,6 +120,42 @@ export default async function Home() {
         </section>
       )}
 
+      <section className="panel cut">
+        <div className="spread" style={{ gap: 14, alignItems: "center" }}>
+          <span className="stack" style={{ gap: 2 }}>
+            <h2>Rate your own squad</h2>
+            <span className="small muted">Make a party, invite your friends and rate each other after every match. Only your party sees it.</span>
+          </span>
+          <Link className="btn" href="/party">Party</Link>
+        </div>
+      </section>
+
+      <section className="panel cut">
+        <div className="spread" style={{ gap: 14, alignItems: "center" }}>
+          <span className="stack" style={{ gap: 2 }}>
+            <h2>Head to head</h2>
+            <span className="small muted">Put two players side by side and settle who’s the better teammate.</span>
+          </span>
+          <Link className="btn ghost" href="/compare">Compare</Link>
+        </div>
+      </section>
+      </div>
+      <div className="pcol">
+      {boardsLive && (
+        <div className="stack" style={{ gap: 28 }}>
+          <section>
+            <div className="sec-head"><h2>Best teammates</h2><Link href="/leaderboards?tab=best">See all</Link></div>
+            <div className="panel flush">{bestList.map((p, i) => <PlayerRow key={p.player_id} p={p} rank={i + 1} />)}</div>
+          </section>
+          <section>
+            <div className="sec-head"><h2>Most toxic</h2><Link href="/leaderboards?tab=toxic">See all</Link></div>
+            <div className="panel flush">
+              {toxicList.map((p, i) => <PlayerRow key={p.player_id} p={p} rank={i + 1} stat="toxicity" sub={`Toxicity · ${p.rating_count} ratings`} />)}
+            </div>
+          </section>
+        </div>
+      )}
+
       {recentList.length > 0 && (
         <section>
           <div className="sec-head"><h2>Just rated</h2></div>
@@ -163,6 +166,8 @@ export default async function Home() {
           </div>
         </section>
       )}
+      </div>
+      </div>
     </>
   );
 }

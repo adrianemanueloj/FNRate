@@ -6,7 +6,7 @@ export const CATEGORIES = [
   { key: "comms", label: "Comms", low: "Silent", high: "Great callouts", ask: "Did they call out enemies and plans?",
     tags: ["Great callouts", "Called rotations", "Used pings", "No mic", "Never pinged", "Talked over everyone"] },
   { key: "skill", label: "Skill", low: "Beginner", high: "Cracked", ask: "How good were their aim, building and editing?",
-    tags: ["Cracked builder", "Fast edits", "Great aim", "Carried us", "Still learning", "Played smart"] },
+    tags: ["Cracked builder", "Fast edits", "Great aim", "Carried us", "Played smart", "Still learning"] },
 ] as const;
 
 // One tap answers for the rate form.
@@ -70,3 +70,20 @@ export const LEADERBOARDS = [
 ] as const;
 export type BoardKey = (typeof LEADERBOARDS)[number]["key"];
 export const MIN_RATINGS_FOR_BOARDS = 2;
+
+// Tags that describe bad behaviour (shown in red on profiles).
+const NEGATIVE = new Set(["Raged at the team", "Trash talked", "Left mid-game", "Hot dropped alone", "Stole loot", "Never revived",
+  "No mic", "Never pinged", "Talked over everyone", "Still learning"]);
+
+// Counts how often each quick tag shows up in a player's reviews, most common first.
+export function tagSummary(reviews: { category: string; body: string }[], max = 8) {
+  const out: { tag: string; cat: CategoryKey; n: number; neg: boolean }[] = [];
+  for (const c of CATEGORIES) {
+    const bodies = reviews.filter((r) => r.category === c.key).map((r) => r.body.toLowerCase());
+    for (const tag of c.tags) {
+      const n = bodies.filter((b) => b.includes(tag.toLowerCase())).length;
+      if (n > 0) out.push({ tag, cat: c.key, n, neg: NEGATIVE.has(tag) });
+    }
+  }
+  return out.sort((a, b) => b.n - a.n).slice(0, max);
+}

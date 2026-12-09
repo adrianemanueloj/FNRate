@@ -6,11 +6,12 @@ import ReviewItem from "@/components/ReviewItem";
 import Badge from "@/components/Badge";
 import ShareButton from "@/components/ShareButton";
 import Radar from "@/components/Radar";
+import PlayerRow from "@/components/PlayerRow";
 import RecentTracker from "@/components/RecentTracker";
 import { IconArrowDown, IconArrowUp, IconPin, IconThumb, IconTrophy, IconVs } from "@/components/Icons";
 import { createClient } from "@/lib/supabase/server";
 import { getUserAndPinned, type PlayerStats, type RatingStatus, type Review } from "@/lib/session";
-import { CATEGORIES, LEADERBOARDS, catLabel, isCategory, profileHref, scoreColor, verdict, type CategoryKey } from "@/lib/categories";
+import { CATEGORIES, LEADERBOARDS, catLabel, tagSummary, isCategory, profileHref, scoreColor, verdict, type CategoryKey } from "@/lib/categories";
 import { isValidName, nameFromParam } from "@/lib/names";
 import { pinPlayer } from "@/app/actions";
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function ProfilePage({
   params,
   searchParams,
-}: Params & { searchParams: Promise<{ cat?: string; rated?: string; reported?: string; err?: string }> }) {
+}: Params & { searchParams: Promise<{ cat?: string; sort?: string; rated?: string; reported?: string; err?: string }> }) {
   const name = nameFromParam((await params).name);
   const sp = await searchParams;
 
@@ -46,21 +47,39 @@ export default async function ProfilePage({
   }
 
   const { supabase, user, pinned } = await getUserAndPinned();
-  const { data: player } = await supabase.from("player_stats").select("*").eq("epic_name", name).maybeSingle<PlayerStats>();
+  const esc = (v: string) => v.replace(/[\\%_]/g, (m) => "\\" + m);
+  let { data: player } = await supabase.from("player_stats").select("*").eq("epic_name", name).maybeSingle<PlayerStats>();
+  if (!player) {
+    // Links typed with different capitals still find the player.
+    const { data } = await supabase.from("player_stats").select("*").ilike("epic_name", esc(name)).limit(1);
+    player = ((data ?? []) as PlayerStats[])[0] ?? null;
+  }
 
   if (!player || player.rating_count === 0) {
     const n = player?.epic_name ?? name;
+    const { data: like } = await supabase.from("player_stats").select("*").gt("rating_count", 0)
+      .ilike("epic_name", `%${esc(n.slice(0, 4))}%`).order("rating_count", { ascending: false }).limit(5);
+    const similar = ((like ?? []) as PlayerStats[]).filter((p) => p.epic_name.toLowerCase() !== n.toLowerCase());
     return (
-      <section className="hero">
-        <span className="label">No ratings yet</span>
-        <h1 style={{ wordBreak: "break-all", textTransform: "none" }}>{n}</h1>
-        <p className="lede">Nobody has rated {n} yet. If you played with them, your rating will be the first thing people see.</p>
-        <Link className="btn full" href={`/rate/${encodeURIComponent(n)}`}>Rate {n}</Link>
-      </section>
+      <>
+        <section className="hero">
+          <span className="label">No ratings yet</span>
+          <h1 style={{ wordBreak: "break-all", textTransform: "none" }}>{n}</h1>
+          <p className="lede">Nobody has rated {n} yet. If you played with them, your rating will be the first thing people see.</p>
+          <Link className="btn full" href={`/rate/${encodeURIComponent(n)}`}>Rate {n}</Link>
+        </section>
+        {similar.length > 0 && (
+          <section>
+            <div className="sec-head"><h2>Did you mean</h2></div>
+            <div className="panel flush">{similar.map((p) => <PlayerRow key={p.player_id} p={p} />)}</div>
+          </section>
+        )}
+      </>
     );
   }
 
-  const cat: CategoryKey = isCategory(sp.cat) ? sp.cat : "toxicity";
+  const cat: CategoryKey | "all" = isCategory(sp.cat) ? sp.cat : "all";
+  const sort = sp.sort === "new" ? "new" : "top";
   const [{ data: all }, statusRes, votesRes, below, rated, ...boards] = await Promise.all([
     supabase.from("public_reviews").select("*").eq("player_id", player.player_id).order("created_at", { ascending: false }).limit(200),
     user ? supabase.rpc("my_rating_status", { p_epic_name: player.epic_name }) : Promise.resolve({ data: null }),
@@ -73,10 +92,13 @@ export default async function ProfilePage({
   const status = (statusRes.data ?? {}) as RatingStatus;
   const voted = new Set((votesRes.data ?? []) as string[]);
   const counts = Object.fromEntries(CATEGORIES.map((c) => [c.key, reviews.filter((r) => r.category === c.key).length]));
-  const shown = reviews.filter((r) => r.category === cat);
+  const shown = reviews.filter((r) => cat === "all" || r.category === cat)
+    .sort((a, b) => sort === "new" ? b.created_at.localeCompare(a.created_at) : b.helpful - a.helpful || b.created_at.localeCompare(a.created_at));
+  const said = tagSummary(reviews);
   const best = [...reviews].sort((a, b) => b.helpful - a.helpful || b.body.length - a.body.length)[0];
   const isMine = pinned?.player_id === player.player_id;
-  const here = `${profileHref(player.epic_name)}?cat=${cat}`;
+  const base = profileHref(player.epic_name);
+  const here = `${base}?cat=${cat}&sort=${sort}`;
 
   // Where they sit on each board (top 100 only), and how they compare to everyone rated.
   const ranks = LEADERBOARDS.map((b, i) => {
@@ -107,6 +129,8 @@ export default async function ProfilePage({
       {sp.reported && <div className="notice ok">Reported. A review is hidden after 3 reports.</div>}
       {sp.err && <div className="notice err">{sp.err}</div>}
 
+      <div className="pgrid wide">
+      <div className="pcol">
       <section className="stack" style={{ gap: 6 }}>
         <div className="row" style={{ gap: 8 }}>
           {isMine && <span className="chip"><IconPin /> My account</span>}
@@ -129,7 +153,7 @@ export default async function ProfilePage({
       <section className="panel cut scorepanel">
         <ScoreBlock value={player.overall} count={player.rating_count} />
         <div className="split">
-          <StatRows p={player} active={cat} />
+          <StatRows p={player} active={cat === "all" ? undefined : cat} />
           <div className="radarbox">
             <Radar p={player} />
             {player.rating_count > 0 && strong.v !== weak.v && (
@@ -141,18 +165,6 @@ export default async function ProfilePage({
           </div>
         </div>
       </section>
-
-      {best && (
-        <section aria-label="Top review">
-          <div className="topreview">
-            <q>{best.body}</q>
-            <div className="meta">
-              <span className="chip">{catLabel(best.category)}</span>
-              {best.helpful > 0 ? <span className="row" style={{ gap: 4 }}><IconThumb />{best.helpful} found this helpful</span> : <span>Top review</span>}
-            </div>
-          </div>
-        </section>
-      )}
 
       <div className="stack">
         {isMine ? null : status.already_rated ? (
@@ -172,25 +184,63 @@ export default async function ProfilePage({
           )}
         </div>
       </div>
+      </div>
+
+      <div className="pcol">
+      {said.length > 0 && (
+        <section aria-label="What players say">
+          <div className="sec-head"><h2>What players say</h2></div>
+          <div className="said">
+            {said.map((t) => (
+              <Link key={t.tag} href={`${base}?cat=${t.cat}#reviews`} scroll={false} className={`saytag${t.neg ? " neg" : ""}`}>
+                {t.tag}<span className="n">×{t.n}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {best && (
+        <section aria-label="Top review">
+          <div className="topreview">
+            <q>{best.body}</q>
+            <div className="meta">
+              <span className="chip">{catLabel(best.category)}</span>
+              {best.helpful > 0 ? <span className="row" style={{ gap: 4 }}><IconThumb />{best.helpful} found this helpful</span> : <span>Top review</span>}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section id="reviews" style={{ scrollMarginTop: 70 }}>
         <div className="sec-head"><h2>Reviews</h2><span className="small faint">{reviews.length} total</span></div>
         <nav className="tabs" aria-label="Review category">
-          {CATEGORIES.map((c) => (
-            <Link key={c.key} href={`${profileHref(player.epic_name)}?cat=${c.key}#reviews`} scroll={false}
+          {[{ key: "all", label: "All" }, ...CATEGORIES].map((c) => (
+            <Link key={c.key} href={`${base}?cat=${c.key}&sort=${sort}#reviews`} scroll={false}
               className={c.key === cat ? "on" : ""} aria-current={c.key === cat ? "true" : undefined}>
-              {c.label}<span className="n">{counts[c.key]}</span>
+              {c.label}<span className="n">{c.key === "all" ? reviews.length : counts[c.key]}</span>
             </Link>
           ))}
         </nav>
+        {shown.length > 1 && (
+          <div className="sortbar" role="group" aria-label="Sort reviews">
+            <Link href={`${base}?cat=${cat}&sort=top#reviews`} scroll={false} className={sort === "top" ? "on" : ""}>Most helpful</Link>
+            <Link href={`${base}?cat=${cat}&sort=new#reviews`} scroll={false} className={sort === "new" ? "on" : ""}>Newest</Link>
+          </div>
+        )}
         <div>
           {shown.length === 0 ? (
-            <div className="empty" style={{ paddingInline: 0 }}>No {catLabel(cat).toLowerCase()} reviews yet.</div>
+            <div className="empty" style={{ paddingInline: 0 }}>
+              No {cat === "all" ? "" : catLabel(cat).toLowerCase() + " "}reviews yet.
+              {!isMine && !status.already_rated && <> <Link className="link" href={`/rate/${encodeURIComponent(player.epic_name)}`}>Write the first one</Link>.</>}
+            </div>
           ) : (
-            shown.map((r) => <ReviewItem key={r.id} r={r} voted={voted.has(r.id)} back={here} />)
+            shown.map((r) => <ReviewItem key={r.id} r={r} voted={voted.has(r.id)} back={here} showCat={cat === "all"} />)
           )}
         </div>
       </section>
+      </div>
+      </div>
     </>
   );
 }

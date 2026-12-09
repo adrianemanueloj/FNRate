@@ -17,8 +17,8 @@
   --ok: #f5c044;
   --bad: #ff5470;
   --gold: #f2c14e;
-  --font-head: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
-  --font-body: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: var(--f-head), "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-body: var(--f-body), "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --r-card: 10px;
   --r-ctl: 6px;
   --nav-h: 60px;
@@ -414,3 +414,29 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* Keep the search dropdown above the sections that follow it. */
 .hero { position: relative; z-index: 6; }
 input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+/* ================= v3: desktop layout + profile extras ================= */
+.pgrid, .hgrid { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: start; }
+.pcol { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.pcol:empty { display: none; }
+@media (min-width: 1000px) {
+  .top .gut, footer .gut { max-width: 1120px; }
+  main.gut:has(.wide) { max-width: 1120px; }
+  .pgrid { grid-template-columns: 440px 1fr; gap: 36px; }
+  .hgrid { grid-template-columns: 1.15fr 1fr; gap: 36px; }
+  .hgrid:has(> .pcol:empty) { grid-template-columns: 1fr; }
+  .hero-band h1 { font-size: 68px; }
+  .hero-band .search, .hero-band .lede { max-width: 680px; }
+  .feed { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; }
+  .tops { grid-template-columns: 1fr 1fr; }
+}
+
+.said { display: flex; flex-wrap: wrap; gap: 8px; }
+.saytag { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(47, 216, 143, .1); border: 1px solid rgba(47, 216, 143, .35); color: #b6f2d6; }
+.saytag.neg { background: rgba(255, 84, 112, .08); border-color: rgba(255, 84, 112, .35); color: #ffc0cb; }
+.saytag .n { font-family: var(--font-head); font-weight: 800; font-size: 15px; color: var(--text); }
+.saytag:hover { filter: brightness(1.15); }
+.sortbar { display: flex; gap: 6px; margin-top: 12px; }
+.sortbar a { font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; color: var(--muted); border: 1px solid var(--line-2); }
+.sortbar a.on { background: var(--s3); color: var(--text); border-color: var(--s3); }

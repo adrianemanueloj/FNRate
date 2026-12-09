@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitRating, type RateState } from "@/app/actions";
 import { CATEGORIES, scoreColor, verdict } from "@/lib/categories";
 import { IconPlus } from "@/components/Icons";
@@ -12,6 +12,21 @@ export default function RateForm({ name, leftToday, limit }: { name: string; lef
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [open, setOpen] = useState<string[]>([]);
   const [text, setText] = useState<Record<string, string>>({});
+  // Keep a draft on this device so a closed tab or a sign-in detour doesn't lose your answers.
+  const draftKey = `fnrate:draft:${name.toLowerCase()}`;
+  const loaded = useRef(false);
+  useEffect(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(draftKey) || "null");
+      if (d && Date.now() - d.at < 86400e3) { setVals(d.vals); setTouched(d.touched); setText(d.text); setOpen(d.open); }
+    } catch { /* ignore */ }
+    loaded.current = true;
+  }, [draftKey]);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try { localStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), vals, touched, text, open })); } catch { /* ignore */ }
+  }, [draftKey, vals, touched, text, open]);
+
   const set = (k: string) => (v: number) => { setVals((o) => ({ ...o, [k]: v })); setTouched((o) => ({ ...o, [k]: true })); };
   const done = CATEGORIES.filter((c) => touched[c.key]).length;
   const overall = Math.round(CATEGORIES.reduce((sum, c) => sum + vals[c.key], 0) / CATEGORIES.length);
@@ -27,7 +42,8 @@ export default function RateForm({ name, leftToday, limit }: { name: string; lef
   }
 
   return (
-    <form action={action} className="stack rateform" style={{ gap: 18 }}>
+    <form action={action} className="stack rateform" style={{ gap: 18 }}
+      onSubmit={() => { try { localStorage.removeItem(draftKey); } catch { /* ignore */ } }}>
       <input type="hidden" name="epic_name" value={name} />
       <div className="spread small muted">
         <span>{leftToday} of {limit} ratings left today</span>

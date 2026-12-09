@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import TabBar, { TopLinks } from "@/components/TabBar";
 import { IconBolt, LogoMark } from "@/components/Icons";
 import { createClient } from "@/lib/supabase/server";
+
+// Fonts are bundled with the site (no extra trip to Google, no text jumping while loading).
+const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--f-body", display: "swap" });
+const head = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--f-head", display: "swap" });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://fn-rate.vercel.app";
 
@@ -34,13 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const initial = (user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "?").slice(0, 1).toUpperCase();
 
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en" className={`${body.variable} ${head.variable}`}>
       <body>
         <header className="top">
           <div className="gut">

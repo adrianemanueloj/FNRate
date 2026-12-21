@@ -7,7 +7,6 @@ type Stat = "overall" | "toxicity" | "comms" | "skill";
 export default function TopCard({ kind, title, stat, p }: { kind: string; title: string; stat: Stat; p?: PlayerStats }) {
   return (
     <article className={`top1 t-${kind}`}>
-      <span className="ghost" aria-hidden="true">#1</span>
       <div className="ttl">
         <h3>{title}</h3>
         <Link href={`/leaderboards?tab=${kind}`}>All</Link>

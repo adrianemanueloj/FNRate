@@ -41,12 +41,12 @@ export default async function PartyHome() {
             </section>
           )}
           <div className="grid2">
-            <section className="panel cut">
+            <section className="panel">
               <h2>New party</h2>
               <p className="small muted" style={{ marginTop: 4 }}>You’ll get an invite link to send to your squad.</p>
               <CreatePartyForm epicName={epic} />
             </section>
-            <section className="panel cut">
+            <section className="panel">
               <h2>Join with a code</h2>
               <p className="small muted" style={{ marginTop: 4 }}>Got a code from a friend? Put it here.</p>
               <JoinPartyForm epicName={epic} />

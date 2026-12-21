@@ -1,14 +1,17 @@
 import { IconFlag, IconThumb } from "./Icons";
 import { reportReview, toggleHelpful } from "@/app/actions";
-import { timeAgo } from "@/lib/categories";
+import { catLabel, timeAgo } from "@/lib/categories";
 import type { Review } from "@/lib/session";
 
-export default function ReviewItem({ r, voted, back }: { r: Review; voted: boolean; back: string }) {
+export default function ReviewItem({ r, voted, back, showCat = false }: { r: Review; voted: boolean; back: string; showCat?: boolean }) {
   return (
     <div className="review">
       <div className="body">{r.body}</div>
       <div className="meta">
-        <span>{timeAgo(r.created_at)}</span>
+        <span className="row" style={{ gap: 8 }}>
+          {showCat && <span className="chip" style={{ fontSize: 12, padding: "2px 8px" }}>{catLabel(r.category)}</span>}
+          {timeAgo(r.created_at)}
+        </span>
         <span className="row" style={{ gap: 14 }}>
           <form action={toggleHelpful}>
             <input type="hidden" name="review_id" value={r.id} />

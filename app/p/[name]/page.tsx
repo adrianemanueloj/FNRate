@@ -8,7 +8,7 @@ import ShareButton from "@/components/ShareButton";
 import Radar from "@/components/Radar";
 import PlayerRow from "@/components/PlayerRow";
 import RecentTracker from "@/components/RecentTracker";
-import { IconArrowDown, IconArrowUp, IconPin, IconThumb, IconTrophy, IconVs } from "@/components/Icons";
+import { IconPin, IconThumb } from "@/components/Icons";
 import { createClient } from "@/lib/supabase/server";
 import { getUserAndPinned, type PlayerStats, type RatingStatus, type Review } from "@/lib/session";
 import { CATEGORIES, LEADERBOARDS, catLabel, tagSummary, isCategory, profileHref, scoreColor, verdict, type CategoryKey } from "@/lib/categories";
@@ -143,14 +143,14 @@ export default async function ProfilePage({
         <div className="row ranks" style={{ gap: 8, marginTop: -14 }}>
           {ranks.map((r) => (
             <Link key={r.key} href={`/leaderboards?tab=${r.key}`} className={`rankchip t-${r.key}`}>
-              <IconTrophy /> #{r.rank} {r.label}
+              <b>#{r.rank}</b>{r.label}
             </Link>
           ))}
-          {pct != null && <span className="chip">Better than {pct}% of rated players</span>}
+          {pct != null && <span className="rankchip">Higher than <b>{pct}%</b>of rated players</span>}
         </div>
       )}
 
-      <section className="panel cut scorepanel">
+      <section className="panel scorepanel">
         <ScoreBlock value={player.overall} count={player.rating_count} />
         <div className="split">
           <StatRows p={player} active={cat === "all" ? undefined : cat} />
@@ -158,8 +158,8 @@ export default async function ProfilePage({
             <Radar p={player} />
             {player.rating_count > 0 && strong.v !== weak.v && (
               <div className="sw">
-                <span><IconArrowUp style={{ color: scoreColor(strong.v) }} />Best at <b>{strong.label}</b></span>
-                <span><IconArrowDown style={{ color: scoreColor(weak.v) }} />Weakest at <b>{weak.label}</b></span>
+                <span>Best at <b style={{ color: scoreColor(strong.v) }}>{strong.label}</b></span>
+                <span>Weakest at <b style={{ color: scoreColor(weak.v) }}>{weak.label}</b></span>
               </div>
             )}
           </div>
@@ -173,7 +173,7 @@ export default async function ProfilePage({
           <Link className="btn full" href={`/rate/${encodeURIComponent(player.epic_name)}`}>Rate {player.epic_name}</Link>
         )}
         <div className="trio">
-          <Link className="btn ghost full" href={`/compare?a=${encodeURIComponent(player.epic_name)}`}><IconVs />Compare</Link>
+          <Link className="btn ghost full" href={`/compare?a=${encodeURIComponent(player.epic_name)}`}>Compare</Link>
           <ShareButton title={`${player.epic_name} on FNRate: ${player.overall}/100 (${verdict(player.overall)})`} />
           {user && (
             <form action={pinPlayer}>

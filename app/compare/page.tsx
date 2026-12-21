@@ -47,7 +47,7 @@ export default async function Compare({ searchParams }: SP) {
         <p className="lede">Put two players side by side. Who’s the better teammate?</p>
       </section>
 
-      <form action="/compare" method="get" className="panel cut vsform">
+      <form action="/compare" method="get" className="panel vsform">
         <label className="stack" style={{ gap: 4 }}>
           <span className="label">Player 1</span>
           <input name="a" defaultValue={a} placeholder="Epic name" required minLength={3} maxLength={32} autoComplete="off" autoCapitalize="off" spellCheck={false} />
@@ -63,7 +63,7 @@ export default async function Compare({ searchParams }: SP) {
       </form>
 
       {ready && (
-        <section className="panel cut vs">
+        <section className="panel vs">
           <div className="vshead">
             {[A, B].map((p, i) => (
               <Link key={p.player_id} href={profileHref(p.epic_name)} className={`vsname${i ? " r" : ""}`}>

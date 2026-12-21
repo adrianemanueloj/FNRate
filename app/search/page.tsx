@@ -45,7 +45,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       {q.length >= 3 && (
         <>
           {!exact && (
-            <section className="panel cut stack">
+            <section className="panel stack">
               <div>
                 <span className="label">Not rated yet</span>
                 <h3 style={{ wordBreak: "break-all", marginTop: 4 }}>{q}</h3>

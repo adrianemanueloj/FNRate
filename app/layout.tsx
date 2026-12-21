@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import TabBar, { TopLinks } from "@/components/TabBar";
-import { IconBolt, LogoMark } from "@/components/Icons";
+import { IconBolt } from "@/components/Icons";
 import { createClient } from "@/lib/supabase/server";
 
 // Fonts are bundled with the site (no extra trip to Google, no text jumping while loading).
@@ -26,7 +26,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0c0e1a",
+  themeColor: "#0e0e10",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -44,8 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="top">
           <div className="gut">
             <Link href="/" className="logo" aria-label="FNRate home">
-              <span className="mark"><LogoMark /></span>
-              <span>FN<em>Rate</em></span>
+              <span className="fn">FN</span><span>Rate</span>
             </Link>
             <TopLinks />
             <div className="acct">

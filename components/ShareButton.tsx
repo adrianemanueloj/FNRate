@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { IconShare } from "./Icons";
 
 export default function ShareButton({ title }: { title: string }) {
   const [done, setDone] = useState(false);
@@ -21,7 +20,7 @@ export default function ShareButton({ title }: { title: string }) {
   }
   return (
     <button type="button" className="btn ghost full" onClick={share}>
-      <IconShare /> {done ? "Copied" : "Share"}
+      {done ? "Copied" : "Share"}
     </button>
   );
 }

@@ -15,7 +15,7 @@ export default function InviteBox({ code, name }: { code: string; name: string }
     } catch { /* cancelled */ }
   }
   return (
-    <section className="panel cut stack" style={{ gap: 10 }}>
+    <section className="panel stack" style={{ gap: 10 }}>
       <div className="invite">
         <span className="stack" style={{ gap: 0 }}>
           <span className="label">Invite code</span>

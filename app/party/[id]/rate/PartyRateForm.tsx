@@ -22,7 +22,7 @@ export default function PartyRateForm({ partyId, members }: { partyId: string; m
       {members.map((m) => {
         const off = !!skip[m.user_id];
         return (
-          <section key={m.user_id} className="panel cut" style={{ paddingBlock: 6 }}>
+          <section key={m.user_id} className="panel" style={{ paddingBlock: 6 }}>
             <input type="hidden" name="member" value={m.user_id} />
             <div className="spread" style={{ padding: "10px 0 4px", gap: 10 }}>
               <h3 style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{m.epic_name}</h3>

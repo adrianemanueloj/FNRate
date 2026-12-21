@@ -52,7 +52,7 @@ export default function RateForm({ name, leftToday, limit }: { name: string; lef
         </span>
       </div>
 
-      <section className="panel cut" style={{ paddingBlock: 6 }}>
+      <section className="panel" style={{ paddingBlock: 6 }}>
         {CATEGORIES.map((c) => (
           <div key={c.key} className={`rate-item${touched[c.key] ? " done" : ""}`}>
             <Slider name={c.key} label={c.label} low={c.low} high={c.high} hint={c.ask} value={vals[c.key]} touched={!!touched[c.key]} onChange={set(c.key)} />

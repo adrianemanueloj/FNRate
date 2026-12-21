@@ -60,8 +60,8 @@ export default async function Home() {
       )}
 
       <section className="hero hero-band">
-        <h1>Rate your teammates <span className="hl">after the game</span></h1>
-        <p className="lede">Just played with someone? Type their Epic name and rate their toxicity, teamwork, comms and skill.</p>
+        <h1>Rate your teammates after the game</h1>
+        <p className="lede">Type an Epic name to see how other players rate them, or rate someone you just played with.</p>
         <SearchBox hotkey />
         <div className="hero-meta">
           {playerCount >= 25 && <span><b>{playerCount.toLocaleString("en-US")}</b> players rated</span>}
@@ -89,7 +89,7 @@ export default async function Home() {
           </div>
         </section>
       ) : (
-        <section className="panel cut">
+        <section className="panel">
           <h2>How it works</h2>
           <ol className="steps" style={{ marginTop: 12 }}>
             <li><span><b>Search someone you played with</b><span className="muted small">Use their exact Epic name. If nobody has rated them yet, you’ll be first.</span></span></li>
@@ -120,24 +120,16 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="panel cut">
-        <div className="spread" style={{ gap: 14, alignItems: "center" }}>
-          <span className="stack" style={{ gap: 2 }}>
-            <h2>Rate your own squad</h2>
-            <span className="small muted">Make a party, invite your friends and rate each other after every match. Only your party sees it.</span>
-          </span>
-          <Link className="btn" href="/party">Party</Link>
-        </div>
-      </section>
-
-      <section className="panel cut">
-        <div className="spread" style={{ gap: 14, alignItems: "center" }}>
-          <span className="stack" style={{ gap: 2 }}>
-            <h2>Head to head</h2>
-            <span className="small muted">Put two players side by side and settle who’s the better teammate.</span>
-          </span>
-          <Link className="btn ghost" href="/compare">Compare</Link>
-        </div>
+      <section>
+        <div className="sec-head"><h2>More</h2></div>
+        <Link href="/party" className="morelink">
+          <span><b>Party</b><span className="small muted">Rate your own squad after each match. Only the party sees it.</span></span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        <Link href="/compare" className="morelink">
+          <span><b>Compare</b><span className="small muted">Two players side by side.</span></span>
+          <span aria-hidden="true">›</span>
+        </Link>
       </section>
       </div>
       <div className="pcol">

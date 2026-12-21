@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Rate your teammates after the game: toxicity, teamwork, comms and skill.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0c0e1a",
-    theme_color: "#0c0e1a",
+    background_color: "#0e0e10",
+    theme_color: "#0e0e10",
     orientation: "portrait",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
